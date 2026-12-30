@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>أ.د. مصطفى جوهر</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <img class="hero" src="assets/doctor.jpg" alt="أ.د. مصطفى جوهر في العيادة">
+  <div class="who">
+    <img src="assets/logo.png" alt="Dr. Mostafa Gohar Dental Center">
+    <h1 id="name"></h1>
+    <p id="subtitle"></p>
+  </div>
+  <h2>ادفع بالطريقة اللي تناسبك</h2>
+  <div class="pay">
+    <a class="tile" id="instapay"><img src="assets/instapay.png" alt="">إنستا باي</a>
+    <button class="tile" id="vf" type="button"><img src="assets/vodafone.png" alt="">فودافون كاش</button>
+  </div>
+  <div class="contact">
+    <a class="round" id="facebook" aria-label="فيسبوك"><img src="assets/facebook.png" alt=""></a>
+    <a class="call" id="call">اتصل بالعيادة<span id="phone"></span></a>
+    <a class="round" id="instagram" aria-label="إنستجرام"><img src="assets/instagram.png" alt=""></a>
+  </div>
+  <a class="wa" id="whatsapp" hidden>راسلنا واتساب</a>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <h3 id="sheetTitle">التحويل على فودافون كاش</h3>
+  <p class="num" id="vfNum"></p>
+  <button type="button" id="copy">انسخ الرقم</button>
+  <div id="dial">
+    <input id="amount" type="number" inputmode="numeric" min="1" placeholder="المبلغ بالجنيه" aria-label="المبلغ بالجنيه">
+    <a class="go" id="go">حوّل من الموبايل</a>
+  </div>
+  <button type="button" id="close">إغلاق</button>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function toast(text){
+  const t = $("toast");
+  // الرسالة لازم تظهر فوق النافذة المفتوحة
+  ($("sheet").open ? $("sheet") : document.body).append(t);
+  t.textContent = text; t.classList.add("on");
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.classList.remove("on"), 2200);
+}
+$("name").textContent = CONFIG.name;
+$("subtitle").textContent = CONFIG.subtitle;
+$("phone").textContent = CONFIG.phone;
+$("vfNum").textContent = CONFIG.vodafoneCash;
+$("call").href = "tel:" + CONFIG.phone;
+$("instapay").href = CONFIG.instapay;
+for (const key of ["facebook", "instagram"]) {
+  const a = $(key);
+  if (CONFIG[key]) a.href = CONFIG[key];
+  else { a.href = "#"; a.classList.add("off"); a.onclick = e => { e.preventDefault(); toast("قريباً"); }; }
+}
+if (CONFIG.whatsapp) { $("whatsapp").href = CONFIG.whatsapp; $("whatsapp").hidden = false; }
+
+async function copyNumber(){
+  try { await navigator.clipboard.writeText(CONFIG.vodafoneCash); toast("اتنسخ الرقم"); }
+  catch { toast("انسخ الرقم يدوي: " + CONFIG.vodafoneCash); }
+}
+// الآيفون مش بيشغّل أكواد *#، فبنسيب له النسخ بس
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $("dial").hidden = true;
+$("vf").onclick = () => $("sheet").showModal();
+$("close").onclick = () => $("sheet").close();
+$("copy").onclick = copyNumber;
+$("go").onclick = () => {
+  const amount = Math.floor(Number($("amount").value));
+  if (!(amount > 0)) { toast("اكتب المبلغ الأول"); return; }
+  location.href = `tel:*9*7*${CONFIG.vodafoneCash}*${amount}%23`;
+};
+</script>
+</body>
+</html>

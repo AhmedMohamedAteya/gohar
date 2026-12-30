@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>كيو ار العيادة</title>
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:24px;background:#fff;color:#0d2b3e}canvas{width:min(320px,100%);height:auto}a{display:inline-block;margin:14px;padding:12px 24px;border-radius:30px;background:#0a5a85;color:#fff;text-decoration:none}p{direction:ltr;word-break:break-all}</style>
+</head>
+<body>
+<h2>الكيو ار بتاع الصفحة</h2>
+<canvas id="c"></canvas>
+<p id="url"></p>
+<a id="dl" download="gohar-qr.png">نزّل الصورة للطباعة</a>
+<div id="err"></div>
+<script src="assets/qrcode.js"></script>
+<script>
+const url = location.href.split(/[?#]/)[0].replace(/qr(\.html)?$/, "");
+if (!location.protocol.startsWith("http")) {
+  document.getElementById("err").textContent = "ارفع الملفات على الاستضافة الأول وافتح الصفحة من هناك";
+  document.getElementById("dl").hidden = true;
+} else {
+  const q = qrcode(0, "H"); q.addData(url); q.make();
+  const n = q.getModuleCount(), s = 40, m = 4, c = document.getElementById("c"), x = c.getContext("2d");
+  c.width = c.height = (n + 2*m) * s;
+  x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height);
+  x.fillStyle = "#062f47";
+  for (let r=0;r<n;r++) for (let k=0;k<n;k++) if (q.isDark(r,k)) x.fillRect((k+m)*s,(r+m)*s,s,s);
+  document.getElementById("url").textContent = url;
+  document.getElementById("dl").href = c.toDataURL("image/png");
+}
+</script>
+</body>
+</html>
